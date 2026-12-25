@@ -1,5 +1,5 @@
 // Graph and slider for the radium page. The numbers come from data.js.
-const BLUE = "#1f74d4", ORANGE = "#d2521a", INK = "#16202e", GRID = "#d5dae0";
+const STAYED = "#707070", MAROON = "#500000", INK = "#202020", GRID = "#d1d1d1";
 const byId = id => document.getElementById(id);
 const label = (x, y, words, anchor = "start", strong = false) =>
   `<text x="${x}" y="${y}" text-anchor="${anchor}"${strong ? ' class="strong"' : ""}>${words}</text>`;
@@ -18,13 +18,13 @@ function drawCompare() {
     s += narrow ? label(left, y - 34, name, "start", true) : label(0, y + 5, name, "start", true);
     return y;
   };
-  const diamond = (v, y, fill) => `<path d="M${x(v)} ${y - 10}l10 10l-10 10l-10-10z" fill="${fill}" stroke="${ORANGE}" stroke-width="2.5"/>`;
+  const diamond = (v, y, fill) => `<path d="M${x(v)} ${y - 10}l10 10l-10 10l-10-10z" fill="${fill}" stroke="${MAROON}" stroke-width="2.5"/>`;
 
   let y = row(0, "UK, uncorrected");
-  s += diamond(63, y, "#f7f8f9") + label(x(63), y - 16, "63%", "middle", true);
+  s += diamond(63, y, "#ffffff") + label(x(63), y - 16, "63%", "middle", true);
   y = row(1, "UK, corrected");
-  s += `<path d="M${x(15)} ${y - 7}v14M${x(15)} ${y}H${x(47)}M${x(47)} ${y - 7}v14" stroke="${ORANGE}" stroke-width="2.5" fill="none"/>`;
-  s += diamond(39, y, ORANGE) + label(x(39), y - 16, "39%", "middle", true) + label(x(31), y + 26, "rough range, 15% to 47%", "middle");
+  s += `<path d="M${x(15)} ${y - 7}v14M${x(15)} ${y}H${x(47)}M${x(47)} ${y - 7}v14" stroke="${MAROON}" stroke-width="2.5" fill="none"/>`;
+  s += diamond(39, y, MAROON) + label(x(39), y - 16, "39%", "middle", true) + label(x(31), y + 26, "rough range, 15% to 47%", "middle");
   y = row(2, "Argonne");
   s += DATA.argonnePocket.map(v => `<circle cx="${x(v)}" cy="${y}" r="6" fill="${INK}" fill-opacity="0.22" stroke="${INK}" stroke-opacity="0.6"/>`).join("");
   s += `<line x1="${x(17.5)}" x2="${x(17.5)}" y1="${y - 13}" y2="${y + 13}" stroke="${INK}" stroke-width="3"/>`;
@@ -35,8 +35,8 @@ function drawCompare() {
 // Slider: 20 radon atoms, sitting where a dial's markers would be
 const TOTAL = 20;
 function setUpAtoms() {
-  let s = `<rect x="172" y="70" width="16" height="22" rx="4" fill="#8c97a5"/><circle cx="180" cy="190" r="102" fill="#fff" stroke="#8c97a5" stroke-width="7"/>`
-    + `<path d="M180 190 138 160M180 190l44-50" stroke="#8c97a5" stroke-width="5" stroke-linecap="round"/>`;
+  let s = `<rect x="172" y="70" width="16" height="22" rx="4" fill="#a7a7a7"/><circle cx="180" cy="190" r="102" fill="#fff" stroke="#a7a7a7" stroke-width="7"/>`
+    + `<path d="M180 190 138 160M180 190l44-50" stroke="#a7a7a7" stroke-width="5" stroke-linecap="round"/>`;
   for (let i = 0; i < TOTAL; i++) s += `<circle class="atom" cx="180" cy="190" r="8"/>`;
   byId("atoms").innerHTML = s;
 }
@@ -49,7 +49,7 @@ function updateDemo() {
     const angle = (spot * 18 - 90) * Math.PI / 180;
     const r = gone ? 132 + 13 * (i % 3) : 78;
     atom.style.transform = `translate(${(r * Math.cos(angle)).toFixed(1)}px, ${(r * Math.sin(angle)).toFixed(1)}px)`;
-    atom.style.fill = gone ? ORANGE : BLUE;
+    atom.style.fill = gone ? MAROON : STAYED;
   });
   byId("share").setAttribute("aria-valuetext", `${out} of ${TOTAL} escaped`);
   byId("stayed").textContent = inside + " stayed";
