@@ -38,13 +38,13 @@
       <g stroke="#ffc65c" stroke-width="5" stroke-linecap="round"><circle cx="64" cy="66" r="24" fill="#ffc65c" stroke="none"/><path d="M64 28V16M64 116v-12M26 66H14M114 66h-12M37 39l-8-8M99 101l-8-8M91 39l8-8M29 101l8-8"/></g>
       <path fill="url(#air)" d="M200 72L352 200H48z"/>
       <path fill="url(#heat)" d="M48 200h304v72H48z"/>
-      <path fill="#dfe4e9" d="M48 272h304v8H48z"/>
-      <path fill="#24405f" d="M48 280h304v92H48z"/>
-      <path d="M24 214L200 64l176 150" fill="none" stroke="#dfe4e9" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
-      <path d="M48 200v172h304V200" fill="none" stroke="#dfe4e9" stroke-width="8" stroke-linejoin="round"/>
-      <path fill="#dfe4e9" d="M182 306h36v66h-36z"/><path fill="#7fb2ea" d="M88 306h50v36H88zM262 306h50v36h-50z"/>
-      <g stroke="#16202e" stroke-width="3" fill="none"><path d="M200 78v66M144 122v80M256 122v114"/></g>
-      <g fill="#fff" stroke="#16202e" stroke-width="3"><circle cx="200" cy="150" r="8"/><circle cx="144" cy="204" r="8"/><circle cx="256" cy="240" r="8"/></g>
+      <path fill="#eaeaea" d="M48 272h304v8H48z"/>
+      <path fill="#202020" d="M48 280h304v92H48z"/>
+      <path d="M24 214L200 64l176 150" fill="none" stroke="#eaeaea" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M48 200v172h304V200" fill="none" stroke="#eaeaea" stroke-width="8" stroke-linejoin="round"/>
+      <path fill="#eaeaea" d="M182 306h36v66h-36z"/><path fill="#7fb2ea" d="M88 306h50v36H88zM262 306h50v36h-50z"/>
+      <g stroke="#202020" stroke-width="3" fill="none"><path d="M200 78v66M144 122v80M256 122v114"/></g>
+      <g fill="#fff" stroke="#202020" stroke-width="3"><circle cx="200" cy="150" r="8"/><circle cx="144" cy="204" r="8"/><circle cx="256" cy="240" r="8"/></g>
     </svg>
   </div>
 </header>
@@ -61,13 +61,13 @@
         <li><b>7 inches down.</b> This one is only for validation.</li>
       </ul>
       <svg class="layers" viewBox="0 0 440 300" role="img" aria-label="Side view of the attic. One sensor hangs in the attic air, one sits on top of the insulation, and one is 7 inches down inside it. Below the insulation are the drywall ceiling and the room. An empty circle at the ceiling marks where a fourth sensor would go.">
-        <path fill="#dfe4e9" d="M0 0h440v92H0z"/><path fill="#fff" d="M0 92h440v140H0z"/><path fill="#aab4bf" d="M0 232h440v12H0z"/><path fill="#eef1f4" d="M0 244h440v56H0z"/>
-        <path d="M0 92h440" stroke="#aab4bf" stroke-width="2"/>
-        <path d="M60 0v154M150 0v84M310 0v42" stroke="#16202e" stroke-width="2.5" fill="none"/>
-        <g fill="#16202e"><circle cx="310" cy="46" r="7"/><circle cx="150" cy="91" r="7"/></g><circle cx="60" cy="157" r="7" fill="#d2521a"/>
-        <circle cx="150" cy="238" r="7" fill="#fff" stroke="#16202e" stroke-width="2" stroke-dasharray="3 3"/>
-        <g font-size="15" fill="#4b5768" text-anchor="end"><text x="428" y="24">Attic</text><text x="428" y="118">Insulation</text><text x="428" y="284">Room</text></g>
-        <g font-size="15" font-weight="600" fill="#16202e"><text x="324" y="51">Attic air</text><text x="164" y="80">Boundary condition</text><text x="76" y="162" fill="#b3420f">Validation, 7 inches down</text><text x="164" y="268">No sensor here yet</text></g>
+        <path fill="#eaeaea" d="M0 0h440v92H0z"/><path fill="#fff" d="M0 92h440v140H0z"/><path fill="#a7a7a7" d="M0 232h440v12H0z"/><path fill="#f6f6f6" d="M0 244h440v56H0z"/>
+        <path d="M0 92h440" stroke="#a7a7a7" stroke-width="2"/>
+        <path d="M60 0v154M150 0v84M310 0v42" stroke="#202020" stroke-width="2.5" fill="none"/>
+        <g fill="#202020"><circle cx="310" cy="46" r="7"/><circle cx="150" cy="91" r="7"/></g><circle cx="60" cy="157" r="7" fill="#500000"/>
+        <circle cx="150" cy="238" r="7" fill="#fff" stroke="#202020" stroke-width="2" stroke-dasharray="3 3"/>
+        <g font-size="15" fill="#535353" text-anchor="end"><text x="428" y="24">Attic</text><text x="428" y="118">Insulation</text><text x="428" y="284">Room</text></g>
+        <g font-size="15" font-weight="600" fill="#202020"><text x="324" y="51">Attic air</text><text x="164" y="80">Boundary condition</text><text x="76" y="162" fill="#500000">Validation, 7 inches down</text><text x="164" y="268">No sensor here yet</text></g>
       </svg>
     </div>
     <figure>
@@ -86,7 +86,7 @@
     <p>The model solves transient heat conduction, which means it tracks how heat moves down through the insulation minute by minute. I ran 21 days as one continuous simulation and used the first day as spin-up, so the starting guess fades out before I score anything.</p>
     <p>Over the other 20 days, the typical error (RMSE) at the 7-inch sensor was 2.3°F, on a daily swing of about 20°F. The model does best around midday and runs 3 to 4°F too cool late at night.</p>
     <figure>
-      <div class="small"><span class="dot" style="background:var(--ink)"></span>Sensor &nbsp; <span class="dot" style="background:var(--escape-dot)"></span>MOOSE model</div>
+      <div class="small"><span class="dot" style="background:#707070"></span>Sensor &nbsp; <span class="dot" style="background:var(--escape-dot)"></span>MOOSE model</div>
       <div class="chart" id="days" role="img" aria-label="Line graph of the temperature 7 inches into the insulation from June 25 to July 14. The sensor and the model rise and fall together, usually from about 77 to 97 degrees Fahrenheit. The model runs a little cooler at night."></div>
       <figcaption>Temperature 7 inches into the insulation, in °F. Breaks are missing readings.</figcaption>
     </figure>
@@ -97,11 +97,11 @@
     <p>I ran the same weather with five thicknesses. In the model, going from 15 to 20 inches cuts the daily peak heat by more than a quarter. It also delays it: the ceiling peaks about 1 hour after the top of the insulation with 6 inches, and about 4 hours after with 24.</p>
     <figure>
       <div class="bars" role="img" aria-label="Average daily peak heat through the ceiling in watts per square meter: 5.2 with 6 inches of insulation, 2.7 with 12 inches, 2.1 with 15 inches, which is what I modeled for my attic, 1.5 with 20 inches and 1.2 with 24 inches.">
-        <div><div class="name">6 inches</div><div class="bar" style="width:100%;background:#aab4bf">5.2 W/m²</div></div>
-        <div><div class="name">12 inches</div><div class="bar" style="width:51.4%;background:#aab4bf">2.7</div></div>
+        <div><div class="name">6 inches</div><div class="bar" style="width:100%;background:#a7a7a7">5.2 W/m²</div></div>
+        <div><div class="name">12 inches</div><div class="bar" style="width:51.4%;background:#a7a7a7">2.7</div></div>
         <div><div class="name"><b>15 inches, as modeled</b></div><div class="bar escape" style="width:40.9%">2.1</div></div>
-        <div><div class="name">20 inches</div><div class="bar" style="width:29.5%;background:#aab4bf">1.5</div></div>
-        <div><div class="name">24 inches</div><div class="bar" style="width:23.6%;background:#aab4bf">1.2</div></div>
+        <div><div class="name">20 inches</div><div class="bar" style="width:29.5%;background:#a7a7a7">1.5</div></div>
+        <div><div class="name">24 inches</div><div class="bar" style="width:23.6%;background:#a7a7a7">1.2</div></div>
       </div>
       <figcaption>Daily peak heat through the ceiling, averaged over 17 days with no gaps. These are MOOSE predictions. I validated the temperature, not the heat flow.</figcaption>
     </figure>

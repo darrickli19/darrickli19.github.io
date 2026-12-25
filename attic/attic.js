@@ -1,5 +1,5 @@
 // Graph for the attic page: sensor and model for all the days. The numbers come from data.js.
-const INK = "#16202e", ORANGE = "#d2521a", GRID = "#d5dae0";
+const SENSOR = "#707070", MAROON = "#500000", GRID = "#d1d1d1";
 const label = (x, y, words, anchor = "start") => `<text x="${x}" y="${y}" text-anchor="${anchor}">${words}</text>`;
 const dateName = day => day < 8 ? "June " + (23 + day) : "July " + (day - 7);
 
@@ -26,7 +26,7 @@ function drawDays() {
       }
       return `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
     };
-    s += line(1, INK) + line(2, ORANGE);
+    s += line(1, SENSOR) + line(2, MAROON);
   }
   const H = rows * step;
   box.innerHTML = `<svg height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;
