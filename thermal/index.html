@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermal camera anomaly detection | Darrick Li</title>
+<meta name="description" content="I trained a small model on thermal images of an empty room, then checked whether it noticed a person. It did, but it also flagged every frame after they left.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 0; padding: 0; list-style: none; }
+.steps svg { display: block; width: 100%; border-radius: 6px; margin-bottom: 12px; }
+.steps b { font-family: var(--head); }
+.steps p { font-size: 0.95rem; }
+.chart text { paint-order: stroke; stroke: var(--page); stroke-width: 5px; stroke-linejoin: round; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.pair img { display: block; width: 100%; height: auto; border-radius: 6px; }
+@media (max-width: 760px) {
+  .steps, .pair { grid-template-columns: 1fr; gap: 24px; }
+  .steps li { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; }
+  .steps svg { margin: 0; }
+}
+</style>
+</head>
+<body>
+
+<header class="dark">
+  <div class="wrap"><a class="back" href="../index.html">← Darrick Li</a></div>
+  <div class="wrap hero">
+    <div class="text">
+      <h1>Thermal camera anomaly detection</h1>
+      <p class="ask">Can a model notice what doesn’t belong?</p>
+      <p class="lead">I trained a small model on thermal images of an empty room. A person stood out in my test, but it also flagged every frame after they left.</p>
+      <p class="soft">Python, PyTorch, NumPy, Matplotlib, FLIR C5 thermal camera. Fall 2026.</p>
+    </div>
+    <svg id="watch" viewBox="0 0 400 400" role="img" aria-label="Drawing of a steel Jaeger-LeCoultre Memovox alarm watch, showing the current time and date"></svg>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="stack">
+    <h2>How it works</h2>
+    <p>I built this to learn the full machine learning process: collecting data, training a model, then testing it.</p>
+    <p>The model is an autoencoder. It squeezes each frame down to fewer numbers, then tries to redraw it. I only trained it on the normal room, so it should do a worse job on anything new. How far off the redrawn frame is becomes the score.</p>
+    <figure>
+      <ol class="steps">
+        <li>
+          <svg viewBox="0 0 160 120" aria-hidden="true"><path fill="#aab4bf" d="M0 0h160v120H0z"/><path fill="#dfe4e9" d="M0 38l24 16v66H0z"/><path fill="#4b5768" d="M106 26h28l-6 14h-26z"/><path fill="#fff" d="M84 120c0-26 10-36 22-38a13 13 0 1 1 16 0c12 2 22 12 22 38z"/></svg>
+          <p><b>1. Frame in</b><br>One picture from the thermal camera.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 160 120" aria-hidden="true"><path fill="#aab4bf" d="M0 0h160v120H0z"/><path fill="#dfe4e9" d="M0 38l24 16v66H0z"/><path fill="#4b5768" d="M106 26h28l-6 14h-26z"/></svg>
+          <p><b>2. Redrawn frame out</b><br>The model’s best try, based on the normal room.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 160 120" aria-hidden="true"><path fill="#16202e" d="M0 0h160v120H0z"/><path fill="#fff" d="M84 120c0-26 10-36 22-38a13 13 0 1 1 16 0c12 2 22 12 22 38z"/></svg>
+          <p><b>3. Difference = score</b><br>A bigger difference means a higher score.</p>
+        </li>
+      </ol>
+      <figcaption>A sketch of the idea, not real model output.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stack">
+    <h2>A person stands out</h2>
+    <p>In one test recording, a person was in the room for about the first 43 seconds. Scores were typically about six times higher than after they left.</p>
+    <div class="pair">
+      <figure>
+        <img src="normal-room.png" width="220" height="165" alt="Gray thermal image of the empty room. A bright shape runs down the left edge and a small dark rectangle sits at the upper right.">
+        <figcaption>The normal room, averaged over a recording. Lighter means warmer.</figcaption>
+      </figure>
+      <figure>
+        <img src="person-outline.png" width="224" height="167" alt="Thermal image showing how much each spot changed. The left side is nearly black. A large red, orange and yellow shape of a person fills the lower right.">
+        <figcaption>How much each spot changed during the test recording. Brighter means it changed more. The big shape is the person.</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <div class="chart" id="scores" role="img" aria-label="Line graph of the score over about 184 seconds. With a person in the room for the first 43 seconds it jumps between about 0.056 and 0.38. After they leave it stays nearly flat around 0.023, just above the dashed limit at 0.0174."></div>
+      <figcaption>Score for each frame of the test recording, traced from my original plot. The dashed line is the highest score from my check on normal frames. The shaded part is when the person was there.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stack">
+    <h2>The limit gives false alarms</h2>
+    <p>I trained on the first 70% of an evening recording and checked on the last 30%. I used the highest score in that check, 0.0174, as the limit. But in the test from earlier that day, every frame after the person left was over it. So was every frame of a normal recording from the day before.</p>
+    <p>For the test, I turned the room lights off right before recording, so they were still warm. The model had never seen that, which may be why the scores stayed high after the person left.</p>
+    <figure>
+      <div class="chart" id="ranges" role="img" aria-label="Score ranges. Check frames: 0.010 to 0.0174. After the person left: 0.022 to 0.030. Normal room the day before: 0.018 to 0.026. Person in the room: 0.056 to 0.38. Only the check frames stay within the 0.0174 limit."></div>
+      <figcaption>Lowest to highest score in each group, read off my plots. The dashed line is the limit, 0.0174. The arrow means the bar keeps going.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stack">
+    <h2>What I’d do next</h2>
+    <p>Better data comes first. A model is only as good as what it learns from, and mine learned from only about 7 minutes of video. I’d record for longer, on different days and at different times, so it gets a fuller picture of what normal looks like.</p>
+    <p>Then I’d set the limit using recordings it never saw, and test it on more than one person. I’d also stop subtracting each recording’s own average, because a live camera can’t know it ahead of time.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap small"><a href="../index.html">Back to all projects</a></div>
+</footer>
+<script src="../watch.js"></script>
+<script>
+// Test recording, traced from the original plot: seconds, score, seconds, score, ...
+const TRACE = [0,0.1489,0.08,0.1484,0.25,0.1489,0.42,0.1493,0.92,0.1493,1.08,0.1489,1.25,0.1493,1.42,0.1497,1.58,0.1501,1.75,0.1463,1.91,0.1415,2.08,0.1415,2.25,0.2189,2.41,0.2963,2.58,0.2963,2.75,0.2636,2.91,0.2456,3.08,0.2215,3.25,0.2322,3.41,0.237,3.58,0.2585,3.75,0.2821,3.91,0.3246,4.08,0.3246,4.25,0.289,4.41,0.2602,4.58,0.2404,4.75,0.2189,4.91,0.212,5.08,0.188,5.25,0.1716,5.41,0.157,5.74,0.157,5.91,0.1764,6.08,0.1867,6.24,0.2013,6.41,0.2138,6.58,0.234,6.74,0.2473,7.24,0.2473,7.41,0.1991,7.58,0.1699,7.74,0.1269,8.08,0.1269,8.24,0.1544,8.41,0.151,8.58,0.151,8.74,0.1532,8.91,0.154,9.07,0.1549,9.24,0.1562,9.41,0.1574,9.57,0.1596,9.74,0.1622,9.91,0.1656,10.07,0.1652,10.24,0.1652,10.41,0.1643,10.57,0.163,10.74,0.1613,10.91,0.1596,11.07,0.1579,11.24,0.1626,11.41,0.166,11.57,0.1734,11.74,0.1734,11.91,0.1622,12.07,0.1549,12.24,0.139,12.4,0.139,12.57,0.1463,12.74,0.1458,12.9,0.1407,13.07,0.1411,13.24,0.1411,13.4,0.142,13.57,0.1433,13.74,0.1364,13.9,0.1295,14.07,0.1295,14.24,0.1372,14.4,0.1493,14.57,0.1532,14.74,0.1617,14.9,0.1665,15.07,0.1721,15.24,0.1893,15.4,0.1901,15.57,0.2086,15.74,0.1914,15.9,0.1777,16.07,0.1652,16.23,0.1549,16.4,0.1467,16.57,0.1458,16.73,0.1372,16.9,0.2112,17.23,0.2112,17.4,0.1927,17.57,0.1751,17.73,0.1716,17.9,0.1626,18.07,0.1553,18.23,0.1497,18.4,0.1471,18.57,0.1347,18.73,0.1291,18.9,0.1256,19.07,0.117,19.23,0.1175,19.4,0.1145,19.56,0.1046,19.73,0.1046,19.9,0.1338,20.06,0.1553,20.23,0.1695,20.4,0.1708,20.56,0.1768,20.73,0.185,20.9,0.2077,21.06,0.2077,21.23,0.1888,21.4,0.1703,21.56,0.1579,21.73,0.1209,21.9,0.1209,22.06,0.1304,22.23,0.1351,22.4,0.1411,22.56,0.1493,22.73,0.1656,23.06,0.1656,23.23,0.148,23.39,0.1407,23.56,0.1265,23.73,0.1037,23.89,0.114,24.06,0.1085,24.23,0.1037,24.39,0.0964,24.56,0.0848,24.73,0.0564,25.06,0.0564,25.23,0.0642,25.39,0.0685,25.56,0.0762,25.73,0.0788,25.89,0.0917,26.06,0.0951,26.23,0.1046,26.39,0.1042,26.56,0.1029,26.72,0.1011,26.89,0.1011,27.06,0.108,27.22,0.1119,27.39,0.1196,27.56,0.133,27.89,0.133,28.06,0.1063,28.22,0.1166,28.39,0.1123,28.56,0.111,28.72,0.1072,28.89,0.1024,29.06,0.099,29.22,0.0951,29.39,0.0999,29.56,0.0999,29.72,0.1054,29.89,0.0865,30.05,0.0865,30.22,0.0917,30.39,0.096,30.55,0.0921,30.72,0.0904,30.89,0.0895,31.05,0.0878,31.22,0.084,31.39,0.0951,31.55,0.0951,31.72,0.0908,31.89,0.0883,32.05,0.0874,32.22,0.087,32.39,0.0874,32.55,0.0908,32.72,0.0908,32.89,0.0852,33.05,0.0805,33.22,0.0792,33.38,0.0745,33.55,0.0745,33.72,0.0831,33.88,0.0831,34.05,0.0809,34.22,0.0801,34.38,0.0801,34.55,0.0805,34.72,0.0805,34.88,0.0814,35.05,0.0766,35.22,0.0736,35.38,0.0736,35.55,0.0792,35.72,0.09,35.88,0.0947,36.05,0.1089,36.22,0.1089,36.38,0.1067,36.55,0.1054,36.72,0.102,36.88,0.1072,37.05,0.1097,37.21,0.1145,37.38,0.117,37.55,0.1269,37.71,0.1256,37.88,0.1261,38.05,0.1269,38.21,0.1295,38.38,0.1244,38.55,0.1192,38.71,0.1231,38.88,0.1213,39.05,0.1201,39.21,0.1149,39.38,0.1149,39.55,0.1244,39.71,0.1299,39.88,0.1493,40.05,0.1682,40.21,0.1764,40.38,0.1957,40.54,0.2146,40.71,0.2292,40.88,0.2529,41.04,0.3027,41.21,0.3251,41.38,0.3788,41.54,0.3418,41.71,0.3251,41.88,0.3259,42.04,0.3479,42.21,0.3479,42.38,0.2322,42.54,0.1304,42.71,0.1011,42.88,0.062,43.04,0.0255,43.38,0.0255,43.54,0.0246,44.04,0.0246,44.21,0.0242,44.37,0.0238,45.21,0.0238,45.37,0.0234,45.54,0.0234,45.71,0.0229,46.37,0.0229,46.54,0.0234,46.71,0.0238,47.54,0.0238,47.7,0.0234,48.2,0.0234,48.37,0.0229,50.7,0.0229,50.87,0.0234,51.03,0.0229,51.87,0.0229,52.03,0.0234,52.2,0.0234,52.37,0.0229,52.53,0.0229,52.7,0.0234,53.03,0.0234,53.2,0.0229,55.03,0.0229,55.2,0.0234,55.36,0.0229,57.53,0.0229,57.7,0.0298,57.86,0.0298,58.03,0.0281,58.19,0.0268,58.36,0.0264,58.53,0.0255,58.86,0.0255,59.03,0.0246,61.86,0.0246,62.02,0.0242,62.19,0.0238,63.02,0.0238,63.19,0.0229,63.36,0.0238,63.52,0.0242,63.69,0.0246,63.86,0.0246,64.02,0.0238,65.02,0.0238,65.19,0.0234,65.35,0.0238,65.69,0.0238,65.85,0.0234,66.02,0.0229,66.19,0.0234,66.35,0.0234,66.52,0.0229,67.69,0.0229,67.85,0.0225,68.02,0.0221,70.18,0.0221,70.35,0.0229,70.68,0.0229,70.85,0.0225,71.02,0.0229,71.35,0.0229,71.52,0.0225,71.68,0.0229,72.01,0.0229,72.18,0.0225,72.68,0.0225,72.85,0.0229,74.18,0.0229,74.35,0.0234,74.85,0.0234,75.01,0.0238,77.01,0.0238,77.18,0.0234,77.84,0.0234,78.01,0.0229,78.68,0.0229,78.84,0.0234,79.01,0.0238,79.51,0.0238,79.67,0.0234,79.84,0.0229,83,0.0229,83.17,0.0225,83.34,0.0225,83.5,0.0229,84.34,0.0229,84.5,0.0234,84.67,0.0238,85,0.0238,85.17,0.0234,85.34,0.0229,86,0.0229,86.17,0.0234,86.33,0.0238,86.5,0.0234,86.67,0.0234,86.83,0.0229,89.17,0.0229,89.33,0.0225,89.5,0.0225,89.66,0.0229,90.66,0.0229,90.83,0.0225,92.5,0.0225,92.66,0.0221,92.83,0.0221,92.99,0.0225,93.16,0.0229,93.33,0.0229,93.49,0.0234,93.66,0.0238,93.83,0.0238,93.99,0.0234,94.16,0.0229,95.49,0.0229,95.66,0.0225,96.16,0.0225,96.32,0.0221,97.99,0.0221,98.16,0.0225,99.16,0.0225,99.32,0.0221,99.99,0.0221,100.15,0.0225,100.32,0.0229,100.99,0.0229,101.15,0.0234,101.32,0.0238,106.48,0.0238,106.65,0.0234,106.81,0.0234,106.98,0.0229,109.15,0.0229,109.31,0.0225,109.48,0.0225,109.65,0.0221,109.81,0.0225,110.98,0.0225,111.14,0.0221,114.14,0.0221,114.31,0.0225,114.64,0.0225,114.81,0.0229,114.97,0.0225,115.14,0.0229,122.13,0.0229,122.3,0.0234,122.47,0.0238,123.8,0.0238,123.97,0.0234,124.13,0.0234,124.3,0.0229,131.96,0.0229,132.12,0.0238,133.46,0.0238,133.62,0.0234,133.79,0.0229,134.62,0.0229,134.79,0.0225,135.29,0.0225,135.45,0.0221,138.62,0.0221,138.78,0.0225,139.62,0.0225,139.78,0.0229,141.12,0.0229,141.28,0.0225,141.45,0.0225,141.62,0.0229,143.78,0.0229,143.95,0.0234,144.28,0.0234,144.45,0.0229,145.78,0.0229,145.94,0.0234,146.11,0.0229,147.11,0.0229,147.28,0.0225,147.61,0.0225,147.78,0.0221,148.11,0.0221,148.28,0.0229,150.61,0.0229,150.77,0.0225,151.27,0.0225,151.44,0.0229,155.27,0.0229,155.44,0.0225,155.6,0.0225,155.77,0.0229,156.1,0.0229,156.27,0.0225,156.43,0.0221,156.6,0.0221,156.77,0.0225,158.1,0.0225,158.27,0.0221,158.43,0.0221,158.6,0.0225,158.77,0.0229,159.1,0.0229,159.26,0.0225,160.6,0.0225,160.76,0.0229,165.09,0.0229,165.26,0.0225,165.43,0.0221,166.09,0.0221,166.26,0.0225,166.42,0.0229,166.59,0.0229,166.76,0.0225,166.92,0.0225,167.09,0.0221,167.42,0.0221,167.59,0.0225,167.76,0.0225,167.92,0.0221,168.59,0.0221,168.76,0.0225,168.92,0.0229,169.59,0.0229,169.75,0.0234,169.92,0.0234,170.09,0.0229,173.58,0.0229,173.75,0.0225,174.08,0.0225,174.25,0.0221,177.08,0.0221,177.25,0.0229,182.24,0.0229,182.41,0.0234,182.58,0.0234,182.74,0.0238,183.41,0.0238,183.58,0.0246,184.07,0.0246];
+const LIMIT = 0.0174, INK = "#16202e", GRID = "#d5dae0", SHADE = "#dfe4e9", SOFT = "#4b5768";
+const byId = id => document.getElementById(id);
+const label = (x, y, words, anchor = "start", strong = false) =>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}"${strong ? ' class="strong"' : ""}>${words}</text>`;
+
+function drawScores() {
+  const box = byId("scores"), W = box.clientWidth, narrow = W < 560;
+  const left = 38, right = W - 12, top = 58, bottom = top + (narrow ? 220 : 280), H = bottom + 48;
+  const x = t => left + (right - left) * t / 185, y = v => bottom - (bottom - top) * v / 0.4;
+  let s = `<rect x="${x(0)}" y="${top}" width="${x(43.2) - x(0)}" height="${bottom - top}" fill="${SHADE}"/>`;
+  for (const v of [0, 0.1, 0.2, 0.3, 0.4]) s += `<line x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}" stroke="${GRID}"/>` + label(left - 8, y(v) + 5, v, "end");
+  for (const t of [0, 50, 100, 150]) s += label(x(t), bottom + 20, t, "middle");
+  s += label((left + right) / 2, bottom + 42, "seconds since the recording started", "middle") + label(0, 14, "Score");
+  s += label(x(0), top - 12, "Person in room", "start", true) + label(x(80), y(0.023) - 14, "After they left", "start", true);
+  s += `<line x1="${left}" x2="${right}" y1="${y(LIMIT)}" y2="${y(LIMIT)}" stroke="${SOFT}" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+  let d = "";
+  for (let i = 0; i < TRACE.length; i += 2) d += (i ? "L" : "M") + x(TRACE[i]).toFixed(1) + " " + y(TRACE[i + 1]).toFixed(1);
+  s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${narrow ? 1.5 : 2}" stroke-linejoin="round"/>`;
+  box.innerHTML = `<svg height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+
+function drawRanges() {
+  const box = byId("ranges"), W = box.clientWidth, narrow = W < 640;
+  const left = narrow ? 8 : 250, right = W - 20, step = narrow ? 62 : 52, top = 30, bottom = top + step * 4, H = bottom + 28;
+  const x = v => left + (right - left) * v / 0.07;
+  let s = "";
+  for (const v of [0, 0.02, 0.04, 0.06]) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${bottom}" stroke="${GRID}"/>` + label(x(v), bottom + 20, v, "middle");
+  s += `<line x1="${x(LIMIT)}" x2="${x(LIMIT)}" y1="${top}" y2="${bottom}" stroke="${SOFT}" stroke-width="1.5" stroke-dasharray="6 5"/>` + label(x(LIMIT), top - 10, "limit", "middle", true);
+  const rows = [["Check frames", 0.0096, 0.0174, "0.010 to 0.0174"], ["After the person left", 0.0221, 0.0298, "0.022 to 0.030"],
+    ["Normal room, day before", 0.0178, 0.0259, "0.018 to 0.026"], ["Person in room", 0.0564, 0.07, "0.056 to 0.38"]];
+  rows.forEach(([name, lo, hi, words], i) => {
+    const y = top + step * i + (narrow ? 42 : 26), last = i === 3;
+    s += narrow ? label(left, y - 17, name, "start", true) : label(0, y + 5, name, "start", true);
+    s += last ? `<path d="M${x(lo)} ${y - 8}H${x(hi) - 8}l10 8l-10 8H${x(lo)}z" fill="${INK}"/>` : `<rect x="${x(lo)}" y="${y - 8}" width="${x(hi) - x(lo)}" height="16" fill="${INK}"/>`;
+    s += last ? label(x(lo) - 8, y + 5, words, "end") : label(x(hi) + 8, y + 5, words);
+  });
+  box.innerHTML = `<svg height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+
+function draw() { drawScores(); drawRanges(); }
+draw();
+window.addEventListener("resize", draw);
+</script>
+</body>
+</html>
