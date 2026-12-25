@@ -1,15 +1,15 @@
-/* Colors: blue = radon that stayed, orange = radon that escaped, everywhere on the site. */
+/* Colors: gray = radon that stayed, maroon = radon that escaped, everywhere on the site. */
 :root {
-  --ink: #16202e;
-  --soft: #4b5768;
-  --line: #d5dae0;
-  --page: #f7f8f9;
-  --panel: #e9edf1;
-  --navy: #16202e;
-  --lume: #dfe4e9;
-  --stay: #1f74d4;
-  --escape: #f47230;       /* bars with dark text on them */
-  --escape-dot: #d2521a;   /* dots and lines, darker so they stand out */
+  --ink: #202020;
+  --soft: #535353;
+  --line: #d1d1d1;
+  --page: #ffffff;
+  --panel: #f6f6f6;
+  --maroon: #500000;
+  --lume: #eaeaea;
+  --stay: #707070;
+  --escape: #500000;       /* bars with white text on them */
+  --escape-dot: #500000;   /* dots and lines */
   --head: "Space Grotesk", "Segoe UI", Arial, sans-serif;
   --body: "Inter", "Segoe UI", Arial, sans-serif;
 }
@@ -23,7 +23,7 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); letter-spacing: -0.01em; }
 h3 { font-size: 1.3rem; }
 p { margin: 0; max-width: 38em; }
 .ask { font-family: var(--head); font-size: 1.15rem; color: var(--soft); }
-.dark .ask { color: #c6cdd6; }
+.dark .ask { color: #eaeaea; }
 a { color: inherit; text-underline-offset: 0.2em; }
 a:focus-visible, input:focus-visible { outline: 3px solid var(--stay); outline-offset: 4px; }
 .dark a:focus-visible { outline-color: var(--lume); }
@@ -32,15 +32,15 @@ a:focus-visible, input:focus-visible { outline: 3px solid var(--stay); outline-o
 .small { font-size: 0.89rem; color: var(--soft); }
 
 /* Dark top of each page */
-.dark { background: var(--navy); color: #f3f1e7; }
-.dark .soft { color: #c6cdd6; }
+.dark { background: var(--maroon); color: #ffffff; }
+.dark .soft { color: #eaeaea; }
 .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; padding-block: 72px; }
 .hero .text { display: grid; gap: 22px; }
 .hero .lead { font-size: 1.22rem; }
 .hero svg { width: 100%; max-width: 380px; justify-self: end; display: block; }
 .links { display: flex; flex-wrap: wrap; gap: 12px; }
 .button { display: inline-block; padding: 11px 20px; border: 1.5px solid currentColor; border-radius: 6px; font-weight: 600; text-decoration: none; }
-.button.main { background: var(--lume); border-color: var(--lume); color: var(--navy); }
+.button.main { background: var(--lume); border-color: var(--lume); color: var(--maroon); }
 .button:hover { text-decoration: underline; }
 .back { display: inline-block; padding-block: 22px 0; }
 
@@ -53,7 +53,8 @@ main section:last-child { border-bottom: 0; }
 .photo { display: block; width: 100%; height: auto; border-radius: 6px; }
 .project { display: grid; grid-template-columns: 1fr 2fr; gap: 20px 48px; padding-block: 32px; border-top: 1px solid var(--line); }
 .project ul { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; }
-.light .button { border-color: var(--ink); justify-self: start; }
+.light .button { color: var(--maroon); justify-self: start; }
+main a { color: var(--maroon); }
 
 /* Graphs */
 figure { margin: 12px 0 0; }
@@ -64,7 +65,7 @@ figcaption { margin-top: 12px; font-size: 0.89rem; color: var(--soft); max-width
 .bars { display: grid; gap: 18px; }
 .bars .name { font-size: 0.95rem; margin-bottom: 6px; }
 .bar { height: 48px; display: flex; align-items: center; padding-left: 12px; font-weight: 600; white-space: nowrap; }
-.bar.escape { background: var(--escape); color: var(--ink); }
+.bar.escape { background: var(--escape); color: #fff; }
 
 /* Try-it demo */
 .demo { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; background: var(--panel); border-radius: 10px; padding: 32px; margin-top: 12px; }
@@ -74,7 +75,7 @@ figcaption { margin-top: 12px; font-size: 0.89rem; color: var(--soft); max-width
 .demo input { width: 100%; height: 32px; margin: 8px 0 0; accent-color: var(--escape-dot); cursor: pointer; }
 .demo .right { display: grid; gap: 20px; }
 .demo table { border-collapse: collapse; width: 100%; }
-.demo th, .demo td { text-align: left; padding: 12px 0; border-top: 1px solid #c8d0d8; vertical-align: baseline; }
+.demo th, .demo td { text-align: left; padding: 12px 0; border-top: 1px solid #d1d1d1; vertical-align: baseline; }
 .demo th { font-weight: 400; padding-right: 12px; }
 .demo th span { display: block; font-size: 0.89rem; color: var(--soft); }
 .demo td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
