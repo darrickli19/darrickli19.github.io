@@ -30,7 +30,22 @@
       <p class="lead">I built a heat model of my attic in MOOSE and validated it with three weeks of my own sensor data.</p>
       <p class="soft">MOOSE (finite element simulation), Python, ESP32. Summer 2026.</p>
     </div>
-    <svg id="watch" viewBox="0 0 400 400" role="img" aria-label="Drawing of a steel Jaeger-LeCoultre Memovox alarm watch, showing the current time and date"></svg>
+    <svg viewBox="0 0 400 400" role="img" aria-label="Drawing of a house cut in half on a sunny day. The attic is orange, and the insulation fades from orange at the top to blue at the ceiling. Three sensors hang on wires: one in the attic air, one at the top of the insulation, and one partway down inside it.">
+      <defs>
+        <linearGradient id="heat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f47230"/><stop offset=".5" stop-color="#f3c9a0"/><stop offset="1" stop-color="#7fb2ea"/></linearGradient>
+        <linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9430f"/><stop offset="1" stop-color="#f47230"/></linearGradient>
+      </defs>
+      <g stroke="#ffc65c" stroke-width="5" stroke-linecap="round"><circle cx="64" cy="66" r="24" fill="#ffc65c" stroke="none"/><path d="M64 28V16M64 116v-12M26 66H14M114 66h-12M37 39l-8-8M99 101l-8-8M91 39l8-8M29 101l8-8"/></g>
+      <path fill="url(#air)" d="M200 72L352 200H48z"/>
+      <path fill="url(#heat)" d="M48 200h304v72H48z"/>
+      <path fill="#dfe4e9" d="M48 272h304v8H48z"/>
+      <path fill="#24405f" d="M48 280h304v92H48z"/>
+      <path d="M24 214L200 64l176 150" fill="none" stroke="#dfe4e9" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M48 200v172h304V200" fill="none" stroke="#dfe4e9" stroke-width="8" stroke-linejoin="round"/>
+      <path fill="#dfe4e9" d="M182 306h36v66h-36z"/><path fill="#7fb2ea" d="M88 306h50v36H88zM262 306h50v36h-50z"/>
+      <g stroke="#16202e" stroke-width="3" fill="none"><path d="M200 78v66M144 122v80M256 122v114"/></g>
+      <g fill="#fff" stroke="#16202e" stroke-width="3"><circle cx="200" cy="150" r="8"/><circle cx="144" cy="204" r="8"/><circle cx="256" cy="240" r="8"/></g>
+    </svg>
   </div>
 </header>
 
@@ -102,7 +117,6 @@
 <footer>
   <div class="wrap small"><a href="../index.html">Back to all projects</a></div>
 </footer>
-<script src="../watch.js"></script>
 <script src="data.js"></script>
 <script src="attic.js"></script>
 </body>
