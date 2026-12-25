@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radon escape from radium watches | Darrick Li</title>
+<meta name="description" content="Two studies of old radium watches disagreed. I found a likely bias in one of them and estimated how big it is.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<header class="dark">
+  <div class="wrap"><a class="back" href="../index.html">← Darrick Li</a></div>
+  <div class="wrap hero">
+    <div class="text">
+      <h1>Radon escape from radium watches</h1>
+      <p class="ask">How much of the gas gets out?</p>
+      <p class="lead">Two studies disagreed. I found a likely bias in one of them and estimated how big it is.</p>
+      <div class="links">
+        <a class="button main" href="../files/radon-report.pdf">Read the report (PDF)</a>
+      </div>
+    </div>
+    <svg id="watch" viewBox="0 0 400 400" role="img" aria-label="Drawing of a steel Jaeger-LeCoultre Memovox alarm watch, showing the current time and date"></svg>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="feature">
+    <div class="stack">
+      <h2>The problem</h2>
+      <p>Radium paint gives off radon gas, and some of it leaks out of the watch. A UK group reported that one closed pocket watch lost 99.5% of its radon, which is hard to believe. I modeled their data myself and got 106%, which is impossible.</p>
+      <p>Two separate analyses both came out too high, so I looked at a number they share: the radium. The UK group’s meter likely missed about half of it.</p>
+    </div>
+    <figure style="margin-top:0">
+      <div class="bars" role="img" aria-label="Radium in one UK pocket watch. The meter saw 20.8 kilobecquerels. Adding 22.2 for the escaped radon makes 43.0.">
+        <div><div class="name">Radium the meter saw</div><div class="bar" style="width:48.4%;background:var(--stay);color:#fff">20.8 kBq</div></div>
+        <div><div class="name">With the escaped radon added back: <b>43.0 kBq</b></div><div style="display:flex"><div class="bar" style="width:48.4%;background:var(--stay);color:#fff">20.8</div><div class="bar escape" style="width:51.6%">+ 22.2 missed</div></div></div>
+      </div>
+      <figcaption>Radium in the same watch. kBq measures how radioactive it is. This assumes the escaped radon had cleared away before the meter reading.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stack">
+    <h2>Why it happens</h2>
+    <p>The UK group measured radium with a gamma meter. But almost all the gamma comes after radium turns into radon. If the radon has left the watch, the meter misses that radium.</p>
+    <div class="demo" id="demo">
+      <svg id="atoms" viewBox="0 0 360 360" role="img" aria-label="A watch with 20 radon atoms. Escaped atoms move outside the case."></svg>
+      <div class="right">
+        <div>
+          <label for="share">Let some radon out</label>
+          <input id="share" type="range" min="0" max="15" value="10" step="1">
+          <div class="small"><span class="dot" style="background:var(--stay)"></span><span id="stayed">10 stayed</span> &nbsp; <span class="dot" style="background:var(--escape-dot)"></span><span id="escaped">10 escaped</span></div>
+        </div>
+        <table>
+          <tr><th scope="row">What really escaped<span id="s1"></span></th><td><b id="v1"></b></td></tr>
+          <tr><th scope="row">Dividing by what the meter sees<span id="s2"></span></th><td><b id="v2"></b></td></tr>
+          <tr><th scope="row">Adding the escaped radon back<span id="s3"></span></th><td><b id="v3"></b></td></tr>
+        </table>
+        <p class="small">A made-up watch with 20 radon atoms. It assumes the escaped radon has cleared away before the gamma reading.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <h2>Results</h2>
+    <p>With the escaped radon counted, that watch drops from 106% to 52%. All the UK pocket watches together drop from 63% to about 39%, closer to what Argonne National Laboratory found.</p>
+    <figure>
+      <div class="chart" id="compare" role="img" aria-label="UK pocket watches: 63 percent uncorrected and 39 percent corrected, with a rough range of 15 to 47 percent. Argonne's 22 pocket watches range from 9 to 33 percent and average 17.5 percent."></div>
+      <figcaption>Share of radon that escapes from pocket watches. The correction assumes the escaped radon had cleared away before the UK group’s gamma readings.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stack">
+    <h2>What’s next</h2>
+    <p>I only used published data, so this hasn’t been tested on a real watch. I also don’t know exactly how the UK watches were stored, or how well the meter reads a watch. The report covers both and proposes an experiment to test the correction.</p>
+    <p><a href="../files/radon-report.pdf">Read the full report (PDF)</a></p>
+    <p class="small">Data: <a href="https://doi.org/10.2172/4191902">Keane and Huff, 1975</a>, and <a href="https://doi.org/10.1144/SP451.4">Crockett and Gillmore, 2018</a>. Full list in the report.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap small"><a href="../index.html">Back to all projects</a></div>
+</footer>
+<script src="../watch.js"></script>
+<script src="data.js"></script>
+<script src="radium.js"></script>
+</body>
+</html>
