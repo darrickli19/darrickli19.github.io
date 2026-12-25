@@ -5,7 +5,7 @@ const dateName = day => day < 8 ? "June " + (23 + day) : "July " + (day - 7);
 
 function drawDays() {
   const box = document.getElementById("days"), W = box.clientWidth;
-  const rows = W < 700 ? 3 : 1, daysPerRow = 21 / rows;      // phones get one row per week
+  const rows = W < 700 ? 3 : 1, daysPerRow = rows === 1 ? 20 : 7;      // phones get one row per week
   const left = 34, wide = W - left - 6, tall = rows === 3 ? 150 : 260, step = tall + 52;
   let s = "";
   for (let row = 0; row < rows; row++) {

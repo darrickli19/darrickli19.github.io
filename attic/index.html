@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Attic heat model | Darrick Li</title>
-<meta name="description" content="I built a heat model of my attic in MOOSE and validated it with my own sensor data.">
+<meta name="description" content="I built a heat model of my attic in MOOSE and validated it with three weeks of my own sensor data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
@@ -27,7 +27,7 @@
     <div class="text">
       <h1>Attic heat model</h1>
       <p class="ask">How does heat get through the insulation?</p>
-      <p class="lead">I built a heat model of my attic in MOOSE and validated it with my own sensor data.</p>
+      <p class="lead">I built a heat model of my attic in MOOSE and validated it with three weeks of my own sensor data.</p>
       <p class="soft">MOOSE (finite element simulation), Python, ESP32. Summer 2026.</p>
     </div>
     <svg id="watch" viewBox="0 0 400 400" role="img" aria-label="Drawing of a steel Jaeger-LeCoultre Memovox alarm watch, showing the current time and date"></svg>
@@ -68,12 +68,12 @@
 
   <section class="stack">
     <h2>Validated to about 2°F</h2>
-    <p>The model solves transient heat conduction, which means it tracks how heat moves down through the insulation minute by minute. The run starts with about a day of spin-up, so the starting guess fades out before I score anything.</p>
-    <p>Over three weeks, the typical error (RMSE) at the 7-inch sensor was 2.2°F, on a daily swing of about 20°F. The model does best around midday and runs 3 to 4°F too cool late at night.</p>
+    <p>The model solves transient heat conduction, which means it tracks how heat moves down through the insulation minute by minute. I ran 21 days as one continuous simulation and used the first day as spin-up, so the starting guess fades out before I score anything.</p>
+    <p>Over the other 20 days, the typical error (RMSE) at the 7-inch sensor was 2.3°F, on a daily swing of about 20°F. The model does best around midday and runs 3 to 4°F too cool late at night.</p>
     <figure>
-      <div class="small"><span class="dot" style="background:var(--ink)"></span>Sensor &nbsp; <span class="dot" style="background:var(--escape-dot)"></span>Model</div>
-      <div class="chart" id="days" role="img" aria-label="Line graph of the temperature 7 inches into the insulation from June 25 to July 15. The sensor and the model rise and fall together, usually from about 77 to 97 degrees Fahrenheit. The model runs a little cooler at night."></div>
-      <figcaption>Temperature 7 inches into the insulation, in °F. Breaks are missing readings. This full run uses a NumPy version of the model, which matched my three one-day MOOSE runs at this sensor to within 0.02°F.</figcaption>
+      <div class="small"><span class="dot" style="background:var(--ink)"></span>Sensor &nbsp; <span class="dot" style="background:var(--escape-dot)"></span>MOOSE model</div>
+      <div class="chart" id="days" role="img" aria-label="Line graph of the temperature 7 inches into the insulation from June 25 to July 14. The sensor and the model rise and fall together, usually from about 77 to 97 degrees Fahrenheit. The model runs a little cooler at night."></div>
+      <figcaption>Temperature 7 inches into the insulation, in °F. Breaks are missing readings.</figcaption>
     </figure>
   </section>
 
@@ -88,7 +88,7 @@
         <div><div class="name">20 inches</div><div class="bar" style="width:29.5%;background:#aab4bf">1.5</div></div>
         <div><div class="name">24 inches</div><div class="bar" style="width:23.6%;background:#aab4bf">1.2</div></div>
       </div>
-      <figcaption>Daily peak heat through the ceiling, averaged over 17 days with no gaps. These are predictions from the NumPy version. I validated the temperature, not the heat flow.</figcaption>
+      <figcaption>Daily peak heat through the ceiling, averaged over 17 days with no gaps. These are MOOSE predictions. I validated the temperature, not the heat flow.</figcaption>
     </figure>
   </section>
 
