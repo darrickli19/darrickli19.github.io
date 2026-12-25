@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attic heat model | Darrick Li</title>
+<meta name="description" content="I built a heat model of my attic in MOOSE and validated it with my own sensor data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>
+.photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.setup { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.setup ul { margin: 0; padding-left: 1.1em; display: grid; gap: 10px; }
+.layers { display: block; width: 100%; height: auto; font-family: var(--body, Inter, Arial, sans-serif); }
+@media (max-width: 900px) { .layers g { font-size: 19px; } }
+@media (max-width: 760px) { .photos { grid-template-columns: 1fr 1fr; } .setup { grid-template-columns: 1fr; gap: 28px; } }
+</style>
+</head>
+<body>
+
+<header class="dark">
+  <div class="wrap"><a class="back" href="../index.html">← Darrick Li</a></div>
+  <div class="wrap hero">
+    <div class="text">
+      <h1>Attic heat model</h1>
+      <p class="ask">How does heat get through the insulation?</p>
+      <p class="lead">I built a heat model of my attic in MOOSE and validated it with my own sensor data.</p>
+      <p class="soft">MOOSE (finite element simulation), Python, ESP32. Summer 2026.</p>
+    </div>
+    <svg id="watch" viewBox="0 0 400 400" role="img" aria-label="Drawing of a steel Jaeger-LeCoultre Memovox alarm watch, showing the current time and date"></svg>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="stack">
+    <h2>Sensor setup</h2>
+    <p>I wanted to learn MOOSE because it’s used in the nuclear industry, so I picked a real problem: my own attic, where the air hit 128°F this July. An ESP32 read three temperature sensors about every 5 minutes for three weeks and logged them to a Google Sheet. I started by passing readings through a program on my computer, then switched to sending them straight from the ESP32.</p>
+    <div class="setup">
+      <ul>
+        <li><b>Attic air.</b> Hangs in the open to record the overall attic temperature.</li>
+        <li><b>Top of the insulation.</b> Lightly covered, just under the surface. This is the model’s upper boundary condition.</li>
+        <li><b>7 inches down.</b> This one is only for validation.</li>
+      </ul>
+      <svg class="layers" viewBox="0 0 440 300" role="img" aria-label="Side view of the attic. One sensor hangs in the attic air, one sits on top of the insulation, and one is 7 inches down inside it. Below the insulation are the drywall ceiling and the room. An empty circle at the ceiling marks where a fourth sensor would go.">
+        <path fill="#dfe4e9" d="M0 0h440v92H0z"/><path fill="#fff" d="M0 92h440v140H0z"/><path fill="#aab4bf" d="M0 232h440v12H0z"/><path fill="#eef1f4" d="M0 244h440v56H0z"/>
+        <path d="M0 92h440" stroke="#aab4bf" stroke-width="2"/>
+        <path d="M60 0v154M150 0v84M310 0v42" stroke="#16202e" stroke-width="2.5" fill="none"/>
+        <g fill="#16202e"><circle cx="310" cy="46" r="7"/><circle cx="150" cy="91" r="7"/></g><circle cx="60" cy="157" r="7" fill="#d2521a"/>
+        <circle cx="150" cy="238" r="7" fill="#fff" stroke="#16202e" stroke-width="2" stroke-dasharray="3 3"/>
+        <g font-size="15" fill="#4b5768" text-anchor="end"><text x="428" y="24">Attic</text><text x="428" y="118">Insulation</text><text x="428" y="284">Room</text></g>
+        <g font-size="15" font-weight="600" fill="#16202e"><text x="324" y="51">Attic air</text><text x="164" y="80">Boundary condition</text><text x="76" y="162" fill="#b3420f">Validation, 7 inches down</text><text x="164" y="268">No sensor here yet</text></g>
+      </svg>
+    </div>
+    <figure>
+      <div class="photos">
+        <img class="photo" src="board.jpg" width="1160" height="870" loading="lazy" alt="A small circuit board with a red light on, on a wood platform in the attic, with black sensor cables running off it.">
+        <img class="photo" src="air-sensor.jpg" width="1000" height="750" loading="lazy" alt="A thin black cable with a metal tip hanging in open air in front of a silver foil duct.">
+        <img class="photo" src="sensors.jpg" width="1200" height="900" loading="lazy" alt="Two thin black cables running across fluffy white insulation, with their tips out of sight.">
+        <img class="photo" src="ruler.jpg" width="1200" height="900" loading="lazy" alt="A paper attic ruler against a wood stud, with white insulation up to about the 15-inch mark. Lines mark R-44, R-49 and R-60.">
+      </div>
+      <figcaption>The ESP32 board, the attic air sensor, the two insulation sensors, and the insulation ruler. The insulation is about 12 to 15 inches deep. I modeled 15.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stack">
+    <h2>Validated to about 2°F</h2>
+    <p>The model solves transient heat conduction, which means it tracks how heat moves down through the insulation minute by minute. The run starts with about a day of spin-up, so the starting guess fades out before I score anything.</p>
+    <p>Over three weeks, the typical error (RMSE) at the 7-inch sensor was 2.2°F, on a daily swing of about 20°F. The model does best around midday and runs 3 to 4°F too cool late at night.</p>
+    <figure>
+      <div class="small"><span class="dot" style="background:var(--ink)"></span>Sensor &nbsp; <span class="dot" style="background:var(--escape-dot)"></span>Model</div>
+      <div class="chart" id="days" role="img" aria-label="Line graph of the temperature 7 inches into the insulation from June 25 to July 15. The sensor and the model rise and fall together, usually from about 77 to 97 degrees Fahrenheit. The model runs a little cooler at night."></div>
+      <figcaption>Temperature 7 inches into the insulation, in °F. Breaks are missing readings. This full run uses a NumPy version of the model, which matched my three one-day MOOSE runs at this sensor to within 0.02°F.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stack">
+    <h2>More insulation helps, but less each time</h2>
+    <p>I ran the same weather with five thicknesses. In the model, going from 15 to 20 inches cuts the daily peak heat by more than a quarter. It also delays it: the ceiling peaks about 1 hour after the top of the insulation with 6 inches, and about 4 hours after with 24.</p>
+    <figure>
+      <div class="bars" role="img" aria-label="Average daily peak heat through the ceiling in watts per square meter: 5.2 with 6 inches of insulation, 2.7 with 12 inches, 2.1 with 15 inches, which is what I modeled for my attic, 1.5 with 20 inches and 1.2 with 24 inches.">
+        <div><div class="name">6 inches</div><div class="bar" style="width:100%;background:#aab4bf">5.2 W/m²</div></div>
+        <div><div class="name">12 inches</div><div class="bar" style="width:51.4%;background:#aab4bf">2.7</div></div>
+        <div><div class="name"><b>15 inches, as modeled</b></div><div class="bar escape" style="width:40.9%">2.1</div></div>
+        <div><div class="name">20 inches</div><div class="bar" style="width:29.5%;background:#aab4bf">1.5</div></div>
+        <div><div class="name">24 inches</div><div class="bar" style="width:23.6%;background:#aab4bf">1.2</div></div>
+      </div>
+      <figcaption>Daily peak heat through the ceiling, averaged over 17 days with no gaps. These are predictions from the NumPy version. I validated the temperature, not the heat flow.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stack">
+    <h2>What would make it better</h2>
+    <p>The biggest upgrade is a fourth sensor at the ceiling. I measured the boundary condition on top, but on the bottom I used my thermostat setting, 76°F, as the room temperature. If the real room was about 3 or 4°F warmer, most of the model’s average error would go away, so I’d want to measure it.</p>
+    <p>I’d also update the insulation’s conductivity. The ruler’s R-values suggest it’s about 10% higher than what I used.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap small"><a href="../index.html">Back to all projects</a></div>
+</footer>
+<script src="../watch.js"></script>
+<script src="data.js"></script>
+<script src="attic.js"></script>
+</body>
+</html>
